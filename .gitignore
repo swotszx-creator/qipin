@@ -7,4 +7,9 @@ data/review-products.csv
 data/*.xlsx
 data/*.csv
 data/*.tmp
-data/经营产品/
+# data 下只公开这几个文件夹，其余（原始结果表、企业明细等）一律不上传
+data/*/
+!data/companies/
+!data/auto/
+!data/drafts/
+!data/directory/

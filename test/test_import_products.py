@@ -47,6 +47,40 @@ class T(unittest.TestCase):
         self.assertEqual(m.withdraw({m.key(c): c, m.key(a): a}, sc), 1); self.assertEqual([x['name'] for x in m.build(sc, [])], [a['name']])   # 来源变为平台的撤下
         old = [{'id': 'w1', 'name': b['name'], 'products': ['旧产品']}, {'id': 'w2', 'name': '丙', 'products': ['x']}]
         self.assertEqual({x['name'] for x in m.build(state, old)}, {a['name'], '丙'})                 # 变为不通过的撤下，没核对过的保留
+    def test_listed(self):
+        try: import openpyxl
+        except ImportError: return
+        with tempfile.TemporaryDirectory() as d:
+            wb = openpyxl.Workbook(); wb.active.append(['说明']); ws = wb.create_sheet('总表'); ws.append(['A股上市板块', '企业名称', '企业简介', '有效手机号', '官网网址'])
+            ws.append(['[A股深交所创业板]', '甲科技（北京）股份有限公司', '股票代码为301429.SZ。\n甲科股份（301429.SZ）近年来', '13800000000', 'www.a.com'])
+            ws.append(['[A股深交所创业板]', '乙股份有限公司', '代码600001', '-', '-']); wb.save(d + '/x.xlsx')
+            info = m.listed([Path(d + '/x.xlsx')])
+        self.assertEqual(info, {'甲科技(北京)股份有限公司': {'url': 'www.a.com', 'ticker': '301429', 'short': '甲科股份'}, '乙股份有限公司': {'url': '-'}})   # 不带出手机号；代码与板块不符不采用
+        n = '甲科技(北京)股份有限公司'; rows = {'1': R(name=n, url='null', products='水泵'), '2': R(name='乙股份有限公司', url='null'), '3': R(name='丙有限公司', url='null'), '4': R(name=n, url='https://a.com/product', products='阀门')}
+        out = m.attach(rows, info); self.assertEqual([r['url'] for r in out.values()], ['www.a.com', 'null', 'null', 'https://a.com/product'])
+        w = m.pending(out, {}, set()); self.assertEqual({r['name'] for r in w}, {n})
+        k = m.key(w[0]); st = {k: {'name': n, 'url': 'http://a.com/p', 'ok': ['水泵'], 'day': '2026-12-29', 'v': m.RULES}}
+        x = m.build(st, [], info); self.assertEqual((x[0]['ticker'], x[0]['short']), ('301429', '甲科股份')); self.assertEqual(m.build(st, x)[0]['ticker'], '301429')
+    def test_kinds(self):
+        for a, b in [('民营501强企业', '民营500强企业'), ('独角兽', '独角兽企业'), ('A股上市企业', 'A股上市企业'), ('中标企业', ''), ('有公司官网企业', ''), (None, '')]: self.assertEqual(m.kind(a), b)
+        st = {'k': {'name': '甲(北京)公司', 'url': 'u', 'ok': ['水泵'], 'day': '2026-12-29', 'v': m.RULES}}
+        x = m.build(st, [], {'甲(北京)公司': {'ticker': '301429'}}, {'甲(北京)公司': {'瞪羚企业', '高新技术企业'}}); self.assertEqual(x[0]['types'], ['A股上市企业', '高新技术企业', '瞪羚企业'])
+        self.assertEqual(m.build(st, x)[0]['types'], x[0]['types'])
+        js = (Path(__file__).parent.parent / 'site/render.js').read_text('utf-8'); self.assertIn('KINDS = [' + ', '.join(f"'{k}'" for k in m.KINDS) + ']', js)
+    def test_directory(self):
+        rows = {str(i): r for i, r in enumerate([R(name='甲有限公司', url='null', products='水泵、产品总览'), dict(R(name='甲有限公司', url='https://a.com/product', products='阀门'), status='已提取', basis='官网出现公司全称和产品名'),
+            R(name='乙有限公司', url='https://www.yun88.com/product/1.html', products='电机'), R(name='丙有限公司', url='https://c.com/p', products='灯具'), dict(R(name='丁有限公司', url='www.d.com', products='轴承'), site_only=True), R(name='91330110MADBECPB9M', products='x泵')])}
+        out = {x['name']: x for x in m.directory(rows, {'丁有限公司': {'url': 'www.d.com', 'ticker': '301429'}}, {'甲有限公司': {'瞪羚企业'}}, {'3': {'why': '官网上没有找到企业全名，主体可能不符'}})}
+        self.assertEqual(out['甲有限公司'], {'name': '甲有限公司', 'products': ['水泵', '阀门'], 'given': 1, 'url': 'https://a.com/product', 'types': ['瞪羚企业']})
+        self.assertEqual(out['乙有限公司'], {'name': '乙有限公司', 'products': ['电机'], 'url': 'https://www.yun88.com/product/1.html', 'third': 1})
+        self.assertNotIn('url', out['丙有限公司']); self.assertEqual((out['丁有限公司']['site'], out['丁有限公司'].get('url'), out['丁有限公司']['types']), ('http://www.d.com', None, ['A股上市企业'])); self.assertEqual(len(out), 4)
+        with tempfile.TemporaryDirectory() as d: m.write_directory(list(out.values()), Path(d)); self.assertEqual(sum(len(m.lines(f)) for f in Path(d).glob('*.jsonl')), 4)
+    def test_https(self):
+        co = '甲科技(北京)有限公司'
+        def f(u):
+            if u.startswith('http://'): raise OSError()
+            return {'https://a.com/': co + '<a href="/cp">主营业务</a>', 'https://a.com': co + '<a href="/cp">主营业务</a>', 'https://a.com/cp': '卷帘门'}[u]
+        self.assertEqual(m.verify(R(url='a.com'), fetch=f)[0], ['卷帘门'])
     def test_old_rules_hidden(self):
         self.assertEqual(m.build({'k': {'name': '甲', 'url': 'u', 'ok': ['水泵'], 'day': '2026-12-29'}}, [{'id': 'w1', 'name': '甲', 'products': ['水泵']}]), [])
     def test_tables(self):
@@ -54,7 +88,7 @@ class T(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             for enc in ('utf-8-sig', 'gb18030'):
                 f = Path(d) / '甲-V1-20261228.csv'; f.write_text('company_type,company_name,uni_code,product_names,info_source\n有官网,甲有限公司,911,水泵,https://a.com/product\n', enc)
-                self.assertEqual(m.read_table(f), want)
+                self.assertEqual([{k: r[k] for k in want[0]} for r in m.read_table(f)], want)
             a = Path(d) / '甲-V2-20261222.csv'; a.write_text('x')
             self.assertEqual([x.name for x in sorted([f, a], key=m.order)], [a.name, f.name])
             with self.assertRaises(ValueError): m.read_table(a)
@@ -62,5 +96,5 @@ class T(unittest.TestCase):
             except ImportError: return
             wb = openpyxl.Workbook(); ws = wb.active; ws.title = '结果'
             ws.append(['公司名称', '统一社会信用代码', '产品名', '来源网址']); ws.append(['甲有限公司', "'911", '水泵', 'https://a.com/product']); wb.save(d + '/a.xlsx')
-            self.assertEqual(m.read_table(Path(d + '/a.xlsx')), want)
+            self.assertEqual([{k: r[k] for k in want[0]} for r in m.read_table(Path(d + '/a.xlsx'))], want)
 if __name__ == '__main__': unittest.main()

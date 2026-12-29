@@ -1,8 +1,9 @@
 import fs from 'node:fs';
-import { root, companies, operating, sponsors, hosts, checkAll } from './lib.mjs';
+import { root, companies, operating, directory, sponsors, hosts, checkAll } from './lib.mjs';
 import { config } from '../site/config.js';
 import { renderCompany, renderOperating, sourceLevel, esc } from '../site/render.js';
 
+import { buildDirectory, plain } from './directory.mjs';
 const bad = checkAll();
 if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
 const out = new URL('dist/', root), w = (p, s) => { const u = new URL(p, out); fs.mkdirSync(new URL('.', u), { recursive: true }); fs.writeFileSync(u, s); };
@@ -10,12 +11,13 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync(new URL('site/', root), out, { recursive: true });
 
 // 同一家企业两类数据都有时，合并到一页
-const own = new Map(operating.map(o => [o.name, o])), legal = new Set(companies.map(c => c.legalName));
-const ops = operating.filter(o => !legal.has(o.name));
-const list = companies.map(({ file, ...c }) => ({ ...c, ...(own.has(c.legalName) ? { operating: own.get(c.legalName) } : {}), sources: c.sources.map(s => ({ ...s, level: sourceLevel(s.url, hosts) })) }));
+const own = new Map([...directory, ...operating].map(o => [plain(o.name), o])), legal = new Set(companies.map(c => plain(c.legalName)));
+const ops = operating.filter(o => !legal.has(plain(o.name)));
+const list = companies.map(({ file, ...c }) => ({ ...c, ...(own.has(plain(c.legalName)) ? { operating: own.get(plain(c.legalName)) } : {}), sources: c.sources.map(s => ({ ...s, level: sourceLevel(s.url, hosts) })) }));
 w('data.json', JSON.stringify({ license: 'CC BY 4.0', companies: list, sponsors }));
 
-w('operating.json', JSON.stringify({ license: 'CC BY 4.0', companies: ops }));
+w('operating.json', JSON.stringify({ license: 'CC BY 4.0', companies: ops }));   // 供整份下载，只含核对过的
+buildDirectory([...ops, ...directory.filter(d => !legal.has(plain(d.name)))], w);
 
 const site = config.siteUrl.replace(/\/$/, '');
 let home = fs.readFileSync(new URL('site/index.html', root), 'utf8');
@@ -48,4 +50,4 @@ if (site) {
   w('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...[...list, ...ops].map(c => `company/${c.id}/`)].map(p => `<url><loc>${esc(site + '/' + p)}</loc></url>`).join('')}</urlset>`);
   w('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 }
-console.log(`已生成 dist/，主营产品 ${list.length} 家，经营产品 ${operating.length} 家`);
+console.log(`已生成 dist/，主营产品 ${list.length} 家，经营产品 ${operating.length + directory.length} 家（其中核对过 ${operating.length} 家）`);

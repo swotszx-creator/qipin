@@ -20,14 +20,3 @@ export function search(list, q) {
   }
   return out.sort((a, b) => b.s - a.s);
 }
-// 经营产品：企业名优先，其次产品名。首次搜索时把文字规整好并缓存。
-export function searchOps(list, q, max = 200) {
-  const n = norm(q), hit = [];
-  if (n.length < 2) return [];
-  for (const o of list) {
-    o._n ??= norm(o.name); o._p ??= o.products.map(norm);
-    const s = o._n === n ? 100 : o._n.includes(n) ? 60 : o._p.includes(n) ? 45 : o._p.some(p => p.includes(n)) ? 40 : 0;
-    if (s) hit.push({ o, s });
-  }
-  return hit.sort((a, b) => b.s - a.s).slice(0, max).map(x => x.o);
-}

@@ -48,27 +48,35 @@ export function renderCompany(c, { sponsors = [], today = '', repo = '', permali
   <section class="src"><${h}>数据来源</${h}><ul>${c.sources.map(s => `<li><a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener">${esc(s.title)}</a><span>${LEVEL[s.level] || ''}　${esc(s.publisher)}${s.page ? '　' + esc(s.page) : ''}　${c.review === 'auto' ? '提取于' : '核对于'} ${esc(s.retrieved)}</span></li>`).join('')}</ul>
   ${c.review === 'auto' ? '<p class="warn">由程序从年报提取，产品收入合计已与总收入核对，尚未人工复核。</p>' : ''}
 ${acts(repo, permalink, c.name)}</section>
-  ${c.operating ? `<section class="src"><${h}>经营产品</${h}><p class="note">企业官网上列出的产品，没有单独的收入数据。</p>${opBody(c.operating)}</section>` : ''}
+  ${c.operating ? `<section class="src"><${h}>经营产品</${h}><p class="note">没有单独的收入数据。</p>${opBody(c.operating)}</section>` : ''}
   ${adsHtml(ads)}
 </article>`;
 }
 // 官网首页取自来源网址的域名；来源就是首页时，两个链接相同
-const siteOf = u => { const s = safeUrl(u); return s && new URL(s).origin + '/'; };
+const siteOf = o => { if (o.third) return ''; const s = safeUrl(o.site || o.url); return s && new URL(s).origin + '/'; };
 const siteName = u => { const h = new URL(u).hostname.replace(/^www\./, ''); return h.includes('xn--') ? '打开官网' : h; };
 const ext = (u, text, label = '') => u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow"${label ? ` aria-label="${esc(label)}"` : ''}>${esc(text)}</a>` : '';
 // 经营产品：能确认企业在经营，但没有收入数据，不判断主次
-const opBody = (o, h) => `<ul class="tags">${o.products.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-  <p class="opsrc">${ext(siteOf(o.url), '企业官网')}${ext(safeUrl(o.url), '产品来源页')}<span>${o.review === 'auto' ? '程序核对于' : '对照官网核对于'} ${esc(o.retrieved)}${o.agent ? '　代理或经销的产品' : ''}</span></p>`;
+const FROM = { auto: '程序核对于', given: '整理时已对照官网', list: '来自企业名录，尚未核对' };
+const opBody = o => `<ul class="tags">${o.products.map(p => `<li>${esc(p)}</li>`).join('')}</ul>${o.extra ? `<p class="note">名录里还列有（未核对）：${o.extra.map(esc).join('、')}</p>` : ''}
+  <p class="opsrc">${ext(siteOf(o), '企业官网')}${ext(safeUrl(o.url), o.third ? '第三方来源' : '产品来源页')}<span>${FROM[o.review] || '对照官网核对于'} ${esc(o.retrieved || '')}${o.agent ? '　代理或经销的产品' : ''}</span></p>`;
+const NOTE = { auto: '程序已确认官网写有该企业全名和这些产品，尚未人工复核。', given: '整理名录时在官网看到了企业全名和产品，本站没有重新核对。', list: '来自整理的企业名录，还没有对照官网核对，可能有误，请以企业官网为准。' };
 export function renderOperating(o, { sponsors = [], today = '', repo = '', permalink = '', level = 2 } = {}) {
   const H = 'h' + level, h = 'h' + (level + 1);
-  return `<article class="co"><header><div><${H}>${esc(o.name)}</${H}></div></header>
-  <section class="src"><${h}>经营产品</${h}><p class="note">企业官网上列出的产品。没有收入数据，因此不判断哪个是主营。</p>${opBody(o)}
-  ${o.review === 'auto' ? '<p class="warn">程序已确认官网写有该企业全名和这些产品，尚未人工复核。</p>' : ''}
+  return `<article class="co"><header><div><${H}>${esc(o.name)}</${H}>${o.ticker || o.types?.length ? `<p class="sub">${esc([o.short, o.ticker, ...(o.types || [])].filter(Boolean).join('　'))}</p>` : ''}</div></header>
+  <section class="src"><${h}>经营产品</${h}><p class="note">没有收入数据，因此不判断哪个是主营。</p>${opBody(o)}
+  ${NOTE[o.review] ? `<p class="warn">${NOTE[o.review]}</p>` : ''}
   ${acts(repo, permalink, o.name)}</section>${adsHtml(sponsorFor(sponsors, o.id, today))}</article>`;
 }
 export const opHead = '<div class="row op hd" aria-hidden="true"><span>企业</span><span>经营产品</span><span>公司官网</span><span>产品来源页</span></div>';
+// 企业分类，一家企业可以同时属于几类
+export const KINDS = ['A股上市企业', '高新技术企业', '单项冠军企业', '技术创新示范企业', '科技型中小企业', '民营500强企业', '专精特新企业', '专精特新小巨人企业', '创新型中小企业', '隐形冠军企业', '雏鹰企业', '瞪羚企业', '独角兽企业'];
+export const OTHER = '其他企业';
+export const inKind = (o, k) => !k || (k === OTHER ? !o.types?.length : !!o.types?.includes(k));
+export const kindBar = (counts, now) => `<div class="kinds" role="group" aria-label="企业分类">${['', ...KINDS, OTHER].map(k => { const n = counts[k] || 0; return `<button type="button" data-kind="${k}" aria-pressed="${k === now}"${n ? '' : ' disabled'}>${k || '全部'}<small>${n.toLocaleString('en-US')}</small></button>`; }).join('')}</div>`;
+const code = o => o.ticker || o.review === 'list' ? `<small>${esc([o.ticker, o.short, o.review === 'list' && '未核对'].filter(Boolean).join('　'))}</small>` : '';
 export function renderOpRow(o, href) {
-  const site = siteOf(o.url);
-  return `<div class="row op"><a class="nm" href="${esc(href)}"><b>${esc(o.name)}</b></a><span class="top">${esc(o.products.slice(0, 5).join('、'))}${o.products.length > 5 ? ' 等' : ''}</span>${ext(site, site ? siteName(site) : '', `${o.name}官网`)}${ext(safeUrl(o.url), '查看来源', `${o.name}产品来源页`)}</div>`;
+  const site = siteOf(o), none = t => `<span class="none">${t}</span>`;
+  return `<div class="row op"><a class="nm" href="${esc(href)}"><b>${esc(o.name)}</b>${code(o)}</a><span class="top">${esc(o.products.slice(0, 5).join('、'))}${o.products.length > 5 ? ' 等' : ''}</span>${site ? ext(site, siteName(site), `${o.name}官网`) : none('暂无官网')}${safeUrl(o.url) ? ext(safeUrl(o.url), o.third ? '第三方页面' : '查看来源', `${o.name}产品来源页`) : none('未标注来源')}</div>`;
 }
 export const renderRow = (c, href) => `<a class="row" href="${esc(href)}"><span class="nm"><b>${esc(c.name)}</b><small>${esc([c.nameEn || c.tickers[0], c.industry, c.review === 'auto' && '未人工复核'].filter(Boolean).join('　'))}</small></span><span class="top">${esc(c.products[0].name)}<em>${share(c.products[0], c)}</em></span>${strip(c)}</a>`;

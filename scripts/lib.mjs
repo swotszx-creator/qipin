@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import { sourceLevel } from '../site/render.js';
+import { idOf, plain } from './directory.mjs';
+import { sourceLevel, KINDS } from '../site/render.js';
 export const root = new URL('../', import.meta.url);
 const read = p => JSON.parse(fs.readFileSync(new URL(p, root), 'utf8'));
 export const hosts = read('data/source-hosts.json');
@@ -12,13 +13,33 @@ export const companies = [...manual, ...dir('data/auto/').filter(c => !c.tickers
 // 经营产品：官网写明、但没有收入数据。每行一家企业；人工核对的优先
 const jsonl = p => fs.existsSync(new URL(p, root)) ? fs.readFileSync(new URL(p, root), 'utf8').split('\n').filter(l => l.trim()).map(l => JSON.parse(l)) : [];
 const checked = jsonl('data/operating.jsonl'), seen = new Set(checked.map(o => o.name));
-export const operating = [...checked, ...jsonl('data/operating-auto.jsonl').filter(o => !seen.has(o.name))];
+// 上市公司排在前面
+export const operating = [...checked, ...jsonl('data/operating-auto.jsonl').filter(o => !seen.has(o.name))].sort((a, b) => !a.ticker - !b.ticker);
+// 名录：由 import_products.py 从结果表合成，直接收录，未必核对过。核对过的企业以核对结果为准，只补上分类和代码
+const raw = fs.existsSync(new URL('data/directory/', root)) ? fs.readdirSync(new URL('data/directory/', root)).filter(f => f.endsWith('.jsonl')).sort().flatMap(f => jsonl('data/directory/' + f)) : [];
+const byName = new Map(operating.map(o => [plain(o.name), o]));
+export const directory = [];
+for (const { given, ...d } of raw) {
+  const o = byName.get(plain(d.name));
+  if (o) { for (const k of ['ticker', 'short', 'types']) if (d[k] && !o[k]) o[k] = d[k]; if (o.review === 'auto') { const m = d.products.filter(p => !o.products.includes(p)); if (m.length) o.extra = m; } }
+  else directory.push({ id: idOf(d.name), ...d, review: given ? 'given' : 'list' });
+}
+export function directoryProblems(d) {
+  const e = [];
+  if (!d.name || !Array.isArray(d.products) || !d.products.length || d.products.some(p => typeof p !== 'string' || !p)) e.push('要有 name 和 products');
+  if ([d.url, d.site].some(u => u !== undefined && !/^https?:\/\//i.test(u))) e.push('网址不对');
+  if (d.types && !d.types.every(t => KINDS.includes(t))) e.push('types 不在分类名单内');
+  if (Object.keys(d).some(k => !['id', 'name', 'products', 'url', 'site', 'third', 'ticker', 'short', 'types', 'review'].includes(k))) e.push('有不该公开的字段');
+  return e;
+}
 export function operatingProblems(o) {
   const e = [];
   if (!/^w[0-9a-f]{12}$/.test(o.id || '')) e.push('id 不对');
   if (!o.name || !Array.isArray(o.products) || !o.products.length || o.products.some(p => typeof p !== 'string' || !p)) e.push('要有 name 和 products');
   if (!/^https?:\/\//.test(o.url || '') || !DAY.test(o.retrieved || '')) e.push('要有官网链接和核对日期');
   if (o.review !== undefined && o.review !== 'auto') e.push('review 只能是 auto 或不填');
+  if (o.types !== undefined && !(Array.isArray(o.types) && o.types.every(t => KINDS.includes(t)))) e.push('types 不在分类名单内');
+  if (o.ticker !== undefined && !/^\d{6}$/.test(o.ticker)) e.push('ticker 要是 6 位代码');
   return e;
 }
 
@@ -56,6 +77,6 @@ export function checkAll() {
   const e = companies.flatMap(c => problems(c).map(x => `${c.file}: ${x}`));
   const ids = [...companies, ...operating].map(c => c.id);
   const got = new Set(), twice = operating.map(o => o.id).filter(x => got.has(x) || !got.add(x));
-  e.push(...operating.flatMap(o => operatingProblems(o).map(x => `经营产品 ${o.name}: ${x}`)), ...twice.map(x => `经营产品 id 重复：${x}`));
+  e.push(...operating.flatMap(o => operatingProblems(o).map(x => `经营产品 ${o.name}: ${x}`)), ...directory.flatMap(d => directoryProblems(d).map(x => `名录 ${d.name}: ${x}`)), ...twice.map(x => `经营产品 id 重复：${x}`));
   return e.concat(sponsors.flatMap((s, i) => sponsorProblems(s, ids).map(x => `sponsors[${i}]: ${x}`)));
 }

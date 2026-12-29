@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT, REVIEW, STATE = ROOT / 'data/operating-auto.jsonl', ROOT / 'data/review-products.csv', ROOT / '.cache/products-state.json'
 UA = 'qipin-importer/0.1 (open source; company product index)'
 # 导航栏目、部门、口号：不是产品名
-BAD = re.compile(r'板块|总览|概览|一览|部门|栏目|系统组成|产品矩阵|系统矩阵|^矩阵$|案例|解决方案$|新闻|联系我们|关于我们|首页|更多|管得住|看得准|算得清|心里有数|平台介绍|^(产品|平台|系统|设备|服务|实验室|先进|高性能|优势|其他)$')
+BAD = re.compile(r'板块|总览|概览|一览|部门|栏目|系统组成|产品矩阵|系统矩阵|^矩阵$|案例|解决方案$|新闻|联系我们|关于我们|首页|更多|^其他|下角料|^贸易$|^代加工|^(技术|咨询|售后)服务$|管得住|看得准|算得清|心里有数|平台介绍|^(产品|平台|系统|设备|服务|实验室|先进|高性能|优势|其他)$')
 PRODUCT_URL = re.compile(r'product|/pro([/_?.-]|$)|prod([/_?.]|$)|cpzx|cpzs|chanpin|goods|h-col-|col\.jsp|cate|/lists?/|[?&]p=', re.I)
 OTHER_URL = re.compile(r'case|anli|news|article/detail|solution|jiejue|about|event|wenda|blog', re.I)
 squash = lambda s: re.sub(r'[\s（）()\-—·・,，.。/®™]', '', html.unescape(s or '')).lower()
@@ -128,7 +128,7 @@ def text(src):
     return squash(re.sub(r'<[^>]+>', ' ', re.sub(r'(?is)<(script|style)\b.*?</\1>|<!--.*?-->', ' ', src)))
 
 
-NAV = re.compile(r'^(公司|企业|主营|全部|我们的)?产品(中心|展示|系列|介绍|分类|列表|大全|服务|与服务|及服务)?$|^products?(center|list)?$|^ourproducts$|^productcenter$', re.I)
+NAV = re.compile(r'^(公司|企业|主营|全部|我们的)?产品(中心|展示|系列|介绍|分类|列表|大全|服务|与服务|及服务|[与及和]解决方案)?$|^(主营|公司|核心)?业务(板块|领域|介绍|范围)?$|^主营业务$|^products?(center|list)?$|^ourproducts$|^productcenter$', re.I)
 ABOUT = re.compile(r'^(关于|走进|联系|认识)|^(公司|企业)(简介|介绍|概况)|^(about|contact)(us)?$', re.I)
 def product_links(src, base, nav=NAV):
     """从导航里找“产品中心”之类的站内链接。"""
@@ -152,7 +152,12 @@ def verify(r, shared=frozenset(), fetch=fetch):
         if u not in pages:
             try: pages[u] = fetch(u)
             except PermissionError as e: err = str(e); pages[u] = ''
-            except Exception as e: err = err or f'官网打不开（{type(e).__name__}）'; pages[u] = ''
+            except Exception as e:
+                pages[u] = ''; alt = 'https' + u[4:]
+                if u.startswith('http://') and not isinstance(e, urllib.error.HTTPError):     # 有的网站只开了 https
+                    try: pages[u] = fetch(alt)
+                    except Exception: pass
+                if not pages[u]: err = err or f'官网打不开（{type(e).__name__}）'
         return pages[u]
     if is_product_page(first): cand = [first]
     else: cand = product_links(load(first), first) or product_links(load(home), home)     # 来源是首页等：自己去找产品页
@@ -172,7 +177,15 @@ def verify(r, shared=frozenset(), fetch=fetch):
     return best, '', where
 
 
-COLS = {'name': r'^(公司|企业)(名称?|全称)?$|^company_?name$', 'code': r'信用代码|^uni_?code$', 'products': r'产品|^product_?names?$', 'url': r'网址|链接|来源|url|^info_?source$'}
+KINDS = ['A股上市企业', '高新技术企业', '单项冠军企业', '技术创新示范企业', '科技型中小企业', '民营500强企业', '专精特新企业', '专精特新小巨人企业', '创新型中小企业', '隐形冠军企业', '雏鹰企业', '瞪羚企业', '独角兽企业']
+def kind(t):
+    """结果表里的企业类型 → 网站分类；“中标企业”“有公司官网企业”等不是分类，返回 ''。"""
+    t = re.sub(r'\s', '', str(t or ''))
+    if re.fullmatch(r'民营\d+强(企业)?', t): return '民营500强企业'      # 表格下拉填充产生过“民营501强企业”
+    return t if t in KINDS else t + '企业' if t + '企业' in KINDS else ''
+
+
+COLS = {'type': r'^company_?type$|^企业类型$', 'name': r'^(公司|企业)(名称?|全称)?$|^company_?name$', 'code': r'信用代码|^uni_?code$', 'products': r'产品|^product_?names?$', 'url': r'网址|链接|来源|url|^info_?source$', 'status': r'^处理状态$', 'basis': r'^核对依据'}
 
 
 def read_table(path):
@@ -188,7 +201,7 @@ def read_table(path):
         sheets = [ws.iter_rows(values_only=True) for ws in sorted(wb, key=lambda s: s.title != '结果')]
     for rows in sheets:
         rows = iter(rows); head = [str(c or '').strip() for c in next(rows, [])]
-        col = {k: next((i for i, h in enumerate(head) if re.search(p, h, re.I) and not (k == 'products' and re.search('网址|链接|url|类型|数量', h, re.I))), None) for k, p in COLS.items()}
+        col = {k: next((i for i, h in enumerate(head) if re.search(p, h, re.I) and not (k in ('products', 'url') and re.search('类型|数量|依据|状态' if k == 'url' else '网址|链接|url|类型|数量', h, re.I))), None) for k, p in COLS.items()}
         if None in (col['name'], col['products'], col['url']): continue
         out = []
         for x in rows:
@@ -196,6 +209,54 @@ def read_table(path):
             if v('name') and v('products'): out.append({k: v(k) for k in COLS})
         return out
     raise ValueError(f'{path.name} 里没有找到公司名称、产品、网址三列')
+
+
+BOARD = {'创业板': '30', '科创板': '68', '上交所主板': '60', '深交所主板': '00', '北交所': '489'}
+plain = lambda s: re.sub(r'\s', '', str(s or '')).replace('（', '(').replace('）', ')')
+
+
+def listed(files=None):
+    """A 股企业明细 → {企业名: {url, ticker, short}}。只取官网、代码和简称；表里的联系方式不读取、不输出。"""
+    out = {}
+    for f in files if files is not None else sorted((ROOT / 'data/A股企业明细').glob('*.xlsx')):
+        if f.name.startswith('~$'): continue
+        import openpyxl
+        wb = openpyxl.load_workbook(f, read_only=True, data_only=True)
+        for ws in wb:
+            rows = ws.iter_rows(values_only=True); head = [str(c or '').strip() for c in next(rows, [])]
+            if not {'企业名称', '官网网址', '企业简介', 'A股上市板块'} <= set(head): continue
+            at = {k: head.index(k) for k in ('企业名称', '官网网址', '企业简介', 'A股上市板块')}
+            for x in rows:
+                g = lambda k: str(x[at[k]] or '').strip()
+                if not g('企业名称'): continue
+                about = g('企业简介'); found = set(re.findall(r'(?<!\d)(?:00|30|60|68|43|83|87|92)\d{4}(?!\d)', about)); r = {'url': g('官网网址')}
+                pre = next((v for k, v in BOARD.items() if k in g('A股上市板块')), '')
+                if len(found) == 1 and pre:       # 代码只有一个、且与上市板块对得上，才采用
+                    c = found.pop()
+                    if (c[:2] == pre) if len(pre) == 2 else c[0] in pre:
+                        r['ticker'] = c
+                        m = re.findall(r'(?<![\u4e00-\u9fffA-Za-z*])(\*?[\u4e00-\u9fffA-Za-z]{2,7})[（(]' + c, about)
+                        m = [n for n in m if not re.search('上市|股票|代码|简称|拥有|成立|公司|A股|[年月日]在', n)]
+                        if m: r['short'] = collections.Counter(m).most_common(1)[0][0]
+                out[plain(g('企业名称'))] = r
+    n = collections.Counter(r.get('short') for r in out.values())
+    for r in out.values():
+        if n[r.get('short')] > 1: r.pop('short', None)      # 几家同名的简称不可靠
+    return out
+
+
+def attach(rows, info, shared=frozenset()):
+    """名录没写来源（或只有第三方来源）的上市公司，用明细表里的官网去核对。返回新的 {key: row}。"""
+    out = {}
+    for r in rows.values():
+        i = info.get(plain(r['name']))
+        if i:
+            r = dict(r, listed=True)
+            if by_rules(dict(r, products='产品甲'), shared) and any(valid(u) for u in urls(i['url'])): r.update(url=i['url'], site_only=True)
+        k = key(r)
+        if k in out and out[k]['products'] != r['products']: r = dict(r, products=out[k]['products'] + '、' + r['products'])
+        out[k] = r
+    return out
 
 
 def order(f):
@@ -228,7 +289,7 @@ def merge(files, read=read_table):
 def pending(rows, state, known, retry=False, shared=frozenset()):
     """需要联网核对的：新增的、产品有变化的；retry 时再加上以前没通过的。来源就是产品页的排在前面。"""
     out = [r for k, r in rows.items() if r['name'] not in known and not by_rules(r, shared) and (k not in state or state[k]['h'] != sha(r['products'], 12) or (state[k]['ok'] and state[k].get('v') != RULES) or (retry and not state[k]['ok']))]
-    return sorted(out, key=lambda r: (not state.get(key(r), {}).get('ok'), not any(map(is_product_page, urls(r['url'])))))
+    return sorted(out, key=lambda r: (not state.get(key(r), {}).get('ok'), not r.get('listed'), not any(map(is_product_page, urls(r['url'])))))
 
 
 def withdraw(rows, state, shared=frozenset()):
@@ -240,7 +301,7 @@ def withdraw(rows, state, shared=frozenset()):
     return n
 
 
-def build(state, old):
+def build(state, old, info={}, types={}):
     """由每条记录的核对结果汇总成每家企业一行。没有核对记录的旧企业原样保留；按旧规则收录、还没重核的先不输出。"""
     touched, rec = {s['name'] for s in state.values()}, {}
     for s in sorted((s for s in state.values() if s['ok'] and s.get('v') == RULES), key=lambda s: (s['name'], s['url'])):
@@ -248,20 +309,74 @@ def build(state, old):
         x['products'] = list(dict.fromkeys(x['products'] + s['ok']))
     for x in old:
         if x['name'] not in touched: rec[x['name']] = x
+    was = {x['name']: x for x in old}
+    for x in rec.values():
+        i = info.get(plain(x['name'])) or was.get(x['name'], {})
+        x.update({k: i[k] for k in ('ticker', 'short') if i.get(k)})
+        t = types.get(plain(x['name']), set()) | set(was.get(x['name'], {}).get('types', [])) | ({'A股上市企业'} if i.get('ticker') else set())
+        if t: x['types'] = [k for k in KINDS if k in t]
     return sorted(rec.values(), key=lambda x: x['id'])
+
+
+def directory(rows, info, types, state, shared=frozenset()):
+    """全部名录合成每家一行，直接收录。网页上标明是否核对过；核对时发现网站不是本企业的，不显示那个网址。"""
+    out = {}
+    for k, r in rows.items():
+        ps = product_names(r['products']); s = state.get(k, {}); why = s.get('why', '')
+        if not ps or len(r['name']) < 4 or not re.search('[\u4e00-\u9fff]', r['name']) or '演示' in why: continue
+        x = out.setdefault(plain(r['name']), {'name': r['name'], 'products': [], '_': -1})
+        us = [u if '://' in u else 'http://' + u for u in urls(r['url']) if valid(u) and len(u) < 300]
+        own = [] if '全名' in why else [u for u in us if not PLATFORM.search(urllib.parse.urlsplit(u).hostname or '') and domain(u) not in shared]
+        given = r.get('status') == '已提取' and '全称和产品名' in r.get('basis', '') and bool(own) and not why
+        rank = 3 if given else 2 if own else 1 if us and not why else 0
+        if rank > x['_']:
+            for f in ('url', 'site', 'third', 'given'): x.pop(f, None)
+            x['_'] = rank
+            if given: x['given'] = 1
+            if own:
+                u = own[0]
+                if r.get('site_only'): x['site'] = u         # 只知道官网首页，不是产品的出处
+                else: x['url'] = u
+            elif rank: x.update(url=us[0], third=1)
+        x['products'] += [p for p in ps if p not in x['products']]
+    for n, x in out.items():
+        x.pop('_'); x['products'] = x['products'][:12]; i = info.get(n, {})
+        x.update({k: i[k] for k in ('ticker', 'short') if i.get(k)})
+        t = types.get(n, set()) | ({'A股上市企业'} if i.get('ticker') else set())
+        if t: x['types'] = [k for k in KINDS if k in t]
+    return sorted(out.values(), key=lambda x: x['name'])
+
+
+def write_directory(recs, folder=None):
+    """按企业名分成 16 个文件，更新时差异小，也不超过 GitHub 的单文件限制。"""
+    folder = folder or ROOT / 'data/directory'; folder.mkdir(exist_ok=True); parts = {c: [] for c in '0123456789abcdef'}
+    for x in recs: parts[sha(x['name'], 1)].append(json.dumps(x, ensure_ascii=False, separators=(',', ':')) + '\n')
+    for c, ls in parts.items(): write(folder / f'{c}.jsonl', ''.join(ls))
 
 
 def main():
     a = argparse.ArgumentParser(); a.add_argument('file', nargs='?'); a.add_argument('--limit', type=int, default=500, help='0 表示全部'); a.add_argument('--workers', type=int, default=16)
-    a.add_argument('--check', action='store_true', help='只统计，不联网'); a.add_argument('--retry', action='store_true', help='重新核对以前没通过的')
+    a.add_argument('--check', action='store_true', help='只统计，不联网'); a.add_argument('--directory', action='store_true', help='只更新名录，不联网'); a.add_argument('--retry', action='store_true', help='重新核对以前没通过的')
     o = a.parse_args()
     files = [Path(o.file)] if o.file else sources()
     if not files or not files[-1].exists(): sys.exit('data/经营产品 文件夹里没有 .csv 或 .xlsx 结果表。请放进去后再运行一次。')
     STATE.parent.mkdir(exist_ok=True)
     state = json.loads(STATE.read_text('utf-8')) if STATE.exists() else {}
     keep, known = lines(OUT), {x['name'] for x in lines(ROOT / 'data/operating.jsonl')}
-    rows = merge(files); shared = shared_domains(rows.values()); wait = pending(rows, state, known, o.retry, shared); todo = wait[:o.limit or None]
+    types = collections.defaultdict(set)
+    def read(f):
+        rs = read_table(f)
+        for r in rs:
+            if kind(r['type']): types[plain(r['name'])].add(kind(r['type']))
+        return rs
+    rows = merge(files, read); shared = shared_domains(rows.values()); info = listed(); rows = attach(rows, info, shared); shared |= shared_domains(rows.values()); wait = pending(rows, state, known, o.retry, shared); todo = wait[:o.limit or None]
     print(f'{len(files)} 份结果表，{len(rows)} 条，{len({r["name"] for r in rows.values()})} 家企业。')
+    if not o.check and not o.file:
+        recs = directory(rows, info, types, state, shared); write_directory(recs)
+        print(f'名录已更新：{len(recs)} 家，直接收录。')
+        write(OUT, ''.join(json.dumps(x, ensure_ascii=False) + '\n' for x in build(state, keep, info, types)))
+    if o.directory: return
+    if info: print(f'A 股企业明细 {len(info)} 家，已用来补官网和股票代码。')
     print('不能作为“确定”依据、不联网核对的：')
     for k, n in collections.Counter(filter(None, (by_rules(r, shared) for r in rows.values()))).most_common(): print(f'{n:>8}  {k}')
     print(f'可以联网核对、还没核对的：{len(wait)} 条' + ('' if o.check else f'，本次 {len(todo)} 条'))
@@ -276,7 +391,7 @@ def main():
 
     def save():
         write(STATE, json.dumps(state, ensure_ascii=False))
-        write(OUT, ''.join(json.dumps(x, ensure_ascii=False) + '\n' for x in build(state, keep)))
+        write(OUT, ''.join(json.dumps(x, ensure_ascii=False) + '\n' for x in build(state, keep, info, types)))
         b = io.StringIO(); w = csv.writer(b); w.writerow(['公司名称', '产品', '未通过原因', '来源网址'])
         w.writerows([s['name'], s['raw'], s['why'], s['url']] for s in state.values() if not s['ok'])
         try: write(REVIEW, b.getvalue(), 'utf-8-sig')
