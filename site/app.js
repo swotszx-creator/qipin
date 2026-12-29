@@ -1,5 +1,5 @@
 import { config } from './config.js';
-import { renderCompany, renderOperating, renderRow, renderOpRow, esc, safeUrl } from './render.js';
+import { renderCompany, renderOperating, renderRow, renderOpRow, opHead, esc, safeUrl } from './render.js';
 import { search, searchOps, norm } from './search.js';
 import { lookup } from './wikidata.js';
 
@@ -14,7 +14,7 @@ const band = (h, c = '') => `<div class="band ${c}"><div>${h}</div></div>`;
 const company = c => renderCompany(c, { sponsors: db.sponsors, today, repo: config.repo, permalink: config.siteUrl && `company/${c.id}/` });
 const rows = l => `<div class="rows">${l.map(c => renderRow(c, '#c-' + c.id)).join('')}</div>`;
 const operating = o => renderOperating(o, { sponsors: db.sponsors, today, repo: config.repo, permalink: config.siteUrl && `company/${o.id}/` });
-const opRows = l => `<div class="rows">${l.map(o => renderOpRow(o, '#c-' + o.id)).join('')}</div>`;
+const opRows = l => `<div class="rows">${opHead}${l.map(o => renderOpRow(o, '#c-' + o.id)).join('')}</div>`;
 const market = c => c.tickers.some(t => /\.(SZ|SS|BJ)$/.test(t)) ? 'A 股' : c.tickers.some(t => /\.HK$/.test(t)) ? '港股' : '海外';
 const PAGE = 30;
 const directory = () => band(`<h2>主营产品：${db.companies.length} 家</h2><p class="note">企业披露了各产品的收入，可以确定主次。</p>${['A 股', '港股', '海外'].map(m => { const l = db.companies.filter(c => market(c) === m); return l.length ? `<h3 class="mk">${m}，${l.length} 家</h3>${rows(l.slice(0, PAGE))}${l.length > PAGE ? `<p style="margin-top:16px"><button type="button" data-more="${m}">再显示 ${Math.min(PAGE, l.length - PAGE)} 家</button></p>` : ''}` : ''; }).join('')}`, 'soft') + (ops.length ? band(`<h2>经营产品：${ops.length} 家</h2><p class="note">企业官网列出、能确认在经营的产品，没有收入数据。</p>${opRows(ops.slice(0, PAGE))}${ops.length > PAGE ? `<p style="margin-top:16px"><button type="button" data-more="ops">再显示 ${Math.min(PAGE, ops.length - PAGE)} 家</button></p>` : ''}`) : '');
@@ -24,7 +24,7 @@ const top = () => main.scrollIntoView({ block: 'start' });
 const pages = {
   method: () => band(`<section class="prose"><h2>数据怎么来</h2><p>产品分成两类，页面上分开显示。媒体报道和券商研报都不作为来源。</p>
   <h3>主营产品</h3><p>企业自己披露了产品收入，并且能打开原文核对。按收入从高到低排列，显示占比。</p>
-  <h3>经营产品</h3><p>企业官网列出、能确认它在经营的产品。没有收入数据，因此不排主次。来源页必须是产品页，网站上要写有企业全名和这个产品名；代理或经销的产品会注明。</p>
+  <h3>经营产品</h3><p>企业官网列出、能确认它在经营的产品。没有收入数据，因此不排主次。来源必须是企业自己的网站，网站上要写有企业全名，产品页上要有这个产品名；代理或经销的产品会注明。</p>
   <h3>来源等级</h3><div class="cols"><div><h3>监管或交易所原文</h3><p>SEC、巨潮资讯、上交所、深交所、港交所披露易等平台上的年报和公告，优先采用。</p></div><div><h3>公司官方发布</h3><p>公司官网或投资者关系网站上的年报和业绩公告。</p></div><div><h3>社区数据</h3><p>没收录的企业会实时查询 Wikidata。结果单独显示，并标明未经核验。</p></div></div>
   <h3>入库检查</h3><p>每条数据提交后，程序会检查来源域名是否在权威名单内、各产品收入相加是否等于总收入。任何一项不通过，就不能发布。批量收录的企业由程序从年报提取，页面会标明“尚未人工复核”。</p>
   <h3>口径差异</h3><p>各家披露的分类方式不同。台积电按芯片用途拆分，比亚迪把汽车和电池等合并披露，因此跨企业比较时请先看原文说明。</p>

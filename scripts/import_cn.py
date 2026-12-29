@@ -7,7 +7,7 @@
 
 通过核对的写入 data/auto/，其余记入 data/review.csv 等人工处理。需要：pip install pdfplumber
 """
-import argparse, csv, datetime as dt, io, itertools, json, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, csv, datetime as dt, hashlib, io, itertools, json, re, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,14 +38,23 @@ def fetch(url, pause):
             with urllib.request.urlopen(req, timeout=90) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if e.code in (401, 403, 429):   # 对方要求停，就停，不换方式重试
-                raise Blocked(f'网站返回 {e.code}，已停止。请过几小时再运行，或把 --pause 调大。')
+            if e.code in (401, 403, 429) or e.code >= 520:   # 对方拒绝访问（巨潮用 555），就停，不换方式重试
+                raise Blocked(f'网站返回 {e.code}，表示它暂时拒绝程序访问，已停止。请明天再运行，不要反复重试。')
             if e.code == 404 or n == 3:
                 raise
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             if n == 3:
                 raise
         time.sleep(5 * (n + 1))
+
+
+def cached(url, pause):
+    """自检用的年报只下载一次，不反复占用对方网站。"""
+    f = CACHE / 'pdf' / (hashlib.sha1(url.encode()).hexdigest()[:16] + '.pdf')
+    if f.exists(): return f.read_bytes()
+    b = fetch(url, pause)
+    if b[:5] == b'%PDF-': f.parent.mkdir(parents=True, exist_ok=True); f.write_bytes(b)
+    return b
 
 
 def is_annual(title, year):
@@ -276,7 +285,7 @@ def selftest(pause):
         if not re.search(r'\.(SZ|SS|BJ)$', c['tickers'][0]) or 'pdf' not in url.lower():
             continue
         try:
-            d, note = differs(parse(fetch(url, pause)), c)
+            d, note = differs(parse(cached(url, pause)), c)
             if d: wrong += 1; print(f'✗ {c["name"]}：{"；".join(d)}')
             else: ok += 1; print(f'✓ {c["name"]}：与人工核对一致' + (f'（{"；".join(note)}）' if note else ''))
         except Review as e:
@@ -298,7 +307,7 @@ def load_review():
 class Tee:
     """屏幕输出同时存一份，方便事后查看。"""
     def __init__(self, a, b): self.a, self.b = a, b
-    def write(self, s): self.a.write(s); self.b.write(s)
+    def write(self, s): self.a.write(s); self.b.write(s); self.b.flush()
     def flush(self): self.a.flush(); self.b.flush()
 
 
@@ -316,9 +325,9 @@ def main():
     a = argparse.ArgumentParser(description='批量收录 A 股年报的分产品收入')
     a.add_argument('--selftest', action='store_true'); a.add_argument('--limit', type=int, default=50)
     a.add_argument('--codes', default=''); a.add_argument('--year', type=int, default=2025)
-    a.add_argument('--pause', type=float, default=2.0, help='两次请求之间的秒数，最少 1')
+    a.add_argument('--pause', type=float, default=5.0, help='两次请求之间的秒数，最少 2')
     a.add_argument('--retry', action='store_true', help='重新处理 review.csv 里的企业'); a.add_argument('--refresh', action='store_true', help='重新取年报目录')
-    o = a.parse_args(); o.pause = max(1.0, o.pause)
+    o = a.parse_args(); o.pause = max(2.0, o.pause)
     CACHE.mkdir(exist_ok=True)
     sys.stdout = Tee(sys.stdout, open(CACHE / ('selftest.txt' if o.selftest else 'last-run.txt'), 'w', encoding='utf-8'))
     try: import pdfplumber  # noqa

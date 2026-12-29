@@ -21,7 +21,7 @@ class T(unittest.TestCase):
         co = '<p>版权所有 甲科技(北京)有限公司</p>'; page = '<h1>产品中心</h1><li>卷帘门</li>' + co
         self.assertEqual(m.verify(R(), fetch=lambda u: page), (['卷帘门'], '', 'https://a.com/product.html'))
         self.assertEqual(m.verify(R(name='甲科技（北京）有限公司上海分公司'), fetch=lambda u: page)[0], ['卷帘门'])
-        self.assertIn('主体', m.verify(R(name='乙有限公司'), fetch=lambda u: page)[1])
+        self.assertIn('没有企业全名', m.verify(R(name='乙有限公司'), fetch=lambda u: page)[1])
         self.assertIn('产品名', m.verify(R(products='水泵'), fetch=lambda u: page)[1])
         def boom(u): raise OSError()
         self.assertIn('打不开', m.verify(R(), fetch=boom)[1])
@@ -29,17 +29,26 @@ class T(unittest.TestCase):
         site = {'https://a.com/': '<a href="/cp/"><span>产品中心</span></a><a href="https://b.com/cp">产品</a> 客户案例：车库门' + co, 'https://a.com/cp/': '<li>卷帘门</li>'}
         self.assertEqual(m.verify(R(url='https://a.com/'), fetch=site.__getitem__), (['卷帘门'], '', 'https://a.com/cp/'))
         self.assertIn('没有找到产品页', m.verify(R(url='https://a.com/'), fetch=lambda u: co)[1])
+        # 协会网站的企业介绍页写了全名和产品，但首页不是这家企业
+        self.assertIn('没有企业全名', m.verify(R(), fetch=lambda u: page if 'product' in u else '某某协会')[1])
+        site = {'https://a.com/': '<a href="/lx">联系我们</a>', 'https://a.com/lx': co, 'https://a.com/product.html': '<li>卷帘门</li>'}
+        self.assertEqual(m.verify(R(), fetch=site.__getitem__)[0], ['卷帘门'])
     def test_update(self):
         a, b = R(products='水泵'), R(name='乙有限公司', url='https://b.com/product', products='电机')
         rows = m.merge(['旧', '新'], lambda f: [a, b] if f == '旧' else [dict(a, products='水泵、阀门')])
         self.assertEqual(rows[m.key(a)]['products'], '水泵、阀门'); self.assertEqual(len(rows), 2)
-        st = lambda r, ok: {'h': m.sha(r['products'], 12), 'name': r['name'], 'url': r['url'], 'ok': ok, 'day': '2026-12-29'}
+        st = lambda r, ok: {'h': m.sha(r['products'], 12), 'name': r['name'], 'url': r['url'], 'ok': ok, 'day': '2026-12-29', 'v': m.RULES}
         state = {m.key(a): st(a, ['水泵']), m.key(b): st(b, [])}
         self.assertEqual([r['name'] for r in m.pending(rows, state, set())], [a['name']])            # 只有产品变了的
         self.assertEqual(len(m.pending(rows, state, set(), retry=True)), 2)
+        self.assertEqual(m.pending({m.key(a): a}, {m.key(a): dict(st(a, ['水泵']), v=1)}, set()), [a])   # 旧规则收录的重核
         self.assertEqual(m.pending(rows, state, {a['name']}), [])                                    # 人工核对过的不重复
+        c = R(name='丁有限公司', url='https://www.yun88.com/product/1.html'); sc = {m.key(c): st(c, ['卷帘门']), m.key(a): st(a, ['水泵'])}
+        self.assertEqual(m.withdraw({m.key(c): c, m.key(a): a}, sc), 1); self.assertEqual([x['name'] for x in m.build(sc, [])], [a['name']])   # 来源变为平台的撤下
         old = [{'id': 'w1', 'name': b['name'], 'products': ['旧产品']}, {'id': 'w2', 'name': '丙', 'products': ['x']}]
         self.assertEqual({x['name'] for x in m.build(state, old)}, {a['name'], '丙'})                 # 变为不通过的撤下，没核对过的保留
+    def test_old_rules_hidden(self):
+        self.assertEqual(m.build({'k': {'name': '甲', 'url': 'u', 'ok': ['水泵'], 'day': '2026-12-29'}}, [{'id': 'w1', 'name': '甲', 'products': ['水泵']}]), [])
     def test_tables(self):
         want = [{'name': '甲有限公司', 'code': '911', 'products': '水泵', 'url': 'https://a.com/product'}]
         with tempfile.TemporaryDirectory() as d:

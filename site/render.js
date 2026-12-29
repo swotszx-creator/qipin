@@ -52,9 +52,13 @@ ${acts(repo, permalink, c.name)}</section>
   ${adsHtml(ads)}
 </article>`;
 }
+// 官网首页取自来源网址的域名；来源就是首页时，两个链接相同
+const siteOf = u => { const s = safeUrl(u); return s && new URL(s).origin + '/'; };
+const siteName = u => { const h = new URL(u).hostname.replace(/^www\./, ''); return h.includes('xn--') ? '打开官网' : h; };
+const ext = (u, text, label = '') => u ? `<a href="${esc(u)}" target="_blank" rel="noopener nofollow"${label ? ` aria-label="${esc(label)}"` : ''}>${esc(text)}</a>` : '';
 // 经营产品：能确认企业在经营，但没有收入数据，不判断主次
 const opBody = (o, h) => `<ul class="tags">${o.products.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
-  <p class="opsrc"><a href="${esc(safeUrl(o.url))}" target="_blank" rel="noopener nofollow">查看企业官网</a><span>${o.review === 'auto' ? '程序核对于' : '对照官网核对于'} ${esc(o.retrieved)}${o.agent ? '　代理或经销的产品' : ''}</span></p>`;
+  <p class="opsrc">${ext(siteOf(o.url), '企业官网')}${ext(safeUrl(o.url), '产品来源页')}<span>${o.review === 'auto' ? '程序核对于' : '对照官网核对于'} ${esc(o.retrieved)}${o.agent ? '　代理或经销的产品' : ''}</span></p>`;
 export function renderOperating(o, { sponsors = [], today = '', repo = '', permalink = '', level = 2 } = {}) {
   const H = 'h' + level, h = 'h' + (level + 1);
   return `<article class="co"><header><div><${H}>${esc(o.name)}</${H}></div></header>
@@ -62,5 +66,9 @@ export function renderOperating(o, { sponsors = [], today = '', repo = '', perma
   ${o.review === 'auto' ? '<p class="warn">程序已确认官网写有该企业全名和这些产品，尚未人工复核。</p>' : ''}
   ${acts(repo, permalink, o.name)}</section>${adsHtml(sponsorFor(sponsors, o.id, today))}</article>`;
 }
-export const renderOpRow = (o, href) => `<a class="row two" href="${esc(href)}"><span class="nm"><b>${esc(o.name)}</b></span><span class="top">${esc(o.products.slice(0, 5).join('、'))}${o.products.length > 5 ? ' 等' : ''}</span></a>`;
+export const opHead = '<div class="row op hd" aria-hidden="true"><span>企业</span><span>经营产品</span><span>公司官网</span><span>产品来源页</span></div>';
+export function renderOpRow(o, href) {
+  const site = siteOf(o.url);
+  return `<div class="row op"><a class="nm" href="${esc(href)}"><b>${esc(o.name)}</b></a><span class="top">${esc(o.products.slice(0, 5).join('、'))}${o.products.length > 5 ? ' 等' : ''}</span>${ext(site, site ? siteName(site) : '', `${o.name}官网`)}${ext(safeUrl(o.url), '查看来源', `${o.name}产品来源页`)}</div>`;
+}
 export const renderRow = (c, href) => `<a class="row" href="${esc(href)}"><span class="nm"><b>${esc(c.name)}</b><small>${esc([c.nameEn || c.tickers[0], c.industry, c.review === 'auto' && '未人工复核'].filter(Boolean).join('　'))}</small></span><span class="top">${esc(c.products[0].name)}<em>${share(c.products[0], c)}</em></span>${strip(c)}</a>`;

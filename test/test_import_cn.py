@@ -22,6 +22,15 @@ def make(parts):
 FILL = '示例电器股份有限公司2025年年度报告全文' + '本段是用于凑足正文长度的说明文字。' * 150
 
 class T(unittest.TestCase):
+    def test_refused(self):
+        import tempfile, urllib.error
+        from unittest import mock
+        calls = []
+        def deny(req, timeout): calls.append(1); raise urllib.error.HTTPError('u', 555, '', {}, None)
+        with mock.patch.object(m.urllib.request, 'urlopen', deny), self.assertRaises(m.Blocked): m.fetch('https://x.cn/a.PDF', 0)
+        self.assertEqual(len(calls), 1)          # 被拒绝后不重试
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(m, 'CACHE', Path(d)), mock.patch.object(m, 'fetch', side_effect=[b'%PDF-1']) as f:
+            self.assertEqual([m.cached('u', 0), m.cached('u', 0)], [b'%PDF-1'] * 2); self.assertEqual(f.call_count, 1)
     def test_title(self):
         for t in ['格力电器： <em>2025年</em><em>年度报告</em>', '海天味业2025年年度报告', '某某：2025年年度报告全文（更新后）']: self.assertTrue(m.is_annual(t, 2025), t)
         for t in ['格力电器：2025年年度报告摘要', '格力电器：2025年半年度报告', '2025年年度报告（英文版）', '海外监管公告 - 海天味业2025年年度报告（A股）', '关于2025年年度报告的更正公告', '2024年年度报告']: self.assertFalse(m.is_annual(t, 2025), t)

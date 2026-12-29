@@ -6,7 +6,7 @@
   py scripts/import_products.py --check          只统计，不联网
 
 结果表可以随时更新：只核对新增和有变化的记录。
-收录条件（全部满足）：来源是企业自己的官网；官网写有企业全名；产品页上确有这个产品名。
+收录条件（全部满足）：来源是企业自己的官网；官网首页或“关于/联系我们”页写有企业全名；产品页上确有这个产品名。
 来源只有首页时，会从导航里找到产品页再核对。
 通过的写入 data/operating-auto.jsonl，其余写入 data/review-products.csv。读取 .xlsx 需要：pip install openpyxl
 """
@@ -39,7 +39,7 @@ def legal(name):
 
 
 # 第三方平台：页面上也会同时出现企业名和产品名，但不是企业自己的网站
-PLATFORM = re.compile(r'(^|\.)(qcc|tianyancha|qixin|qichacha|aiqicha\.baidu|baidu|11467|1688|alibaba|taobao|tmall|jd|made-in-china|hc360|huangye88|china|b2b168|zhaopin|51job|liepin|zhipin|sina|sohu|163|qq|toutiao|zhihu|bilibili|douyin|weibo|eastmoney|jrj|10jqka|cnpowder|gongchang|cn\.gongxiangcj|shunqi|atobo|makepolo|goepe|chinabidding|bidcenter|youtube|facebook|linkedin)\.(com|cn|net|com\.cn|org)$|\.gov\.cn$|\.edu\.cn$', re.I)
+PLATFORM = re.compile(r'(^|\.)(qcc|tianyancha|qixin|qichacha|aiqicha\.baidu|baidu|11467|1688|alibaba|taobao|tmall|jd|made-in-china|hc360|huangye88|china|b2b168|zhaopin|51job|liepin|zhipin|sina|sohu|163|qq|toutiao|zhihu|bilibili|douyin|weibo|eastmoney|jrj|10jqka|cnpowder|gongchang|cn\.gongxiangcj|shunqi|atobo|makepolo|goepe|chinabidding|bidcenter|gc168|mwrf|yun88|chuandong|vdecgc|ccianet|jimeizhan|meiawards|gzy360|51spjx|119cp|yidaba|youtube|facebook|linkedin)\.(com|cn|net|com\.cn|org)$|\.gov\.cn$|\.edu\.cn$|\.ac\.cn$', re.I)
 SLD = {'com', 'net', 'org', 'gov', 'edu', 'ac', 'co'}
 
 
@@ -129,11 +129,12 @@ def text(src):
 
 
 NAV = re.compile(r'^(公司|企业|主营|全部|我们的)?产品(中心|展示|系列|介绍|分类|列表|大全|服务|与服务|及服务)?$|^products?(center|list)?$|^ourproducts$|^productcenter$', re.I)
-def product_links(src, base):
+ABOUT = re.compile(r'^(关于|走进|联系|认识)|^(公司|企业)(简介|介绍|概况)|^(about|contact)(us)?$', re.I)
+def product_links(src, base, nav=NAV):
     """从导航里找“产品中心”之类的站内链接。"""
     out = []
     for href, label in re.findall(r'(?is)<a\b[^>]*?href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', src):
-        if NAV.match(text(label)):
+        if nav.match(text(label)):
             u = urllib.parse.urljoin(base, html.unescape(href.strip())).split('#')[0]
             if u.startswith('http') and domain(u) == domain(base) and urllib.parse.urlsplit(u).path not in ('', '/') and u not in out: out.append(u)
     return out[:2]
@@ -160,10 +161,13 @@ def verify(r, shared=frozenset(), fetch=fetch):
     for u in cand:
         t = text(load(u)); ok = [n for n in want if squash(n) in t]
         if len(ok) > len(best): best, where = ok, u
-    if not any(pages.values()): return [], err, ''
+    if not any(pages.values()): return [], err or '官网返回空白页（可能需要浏览器才能显示）', ''
     if not best: return [], '产品页上没有找到这些产品名', ''
     name = squash(legal(r['name']))
-    if not any(name in text(x) for x in pages.values()) and name not in text(load(home)): return [], '官网上没有找到企业全名，主体可能不符', ''
+    # 只在产品页上出现全名不算：协会、展会、名录网站的企业介绍页也会这样
+    src = load(home)
+    if not src: return [], err or '官网首页打不开，无法确认主体', ''
+    if name not in text(src) and not any(name in text(load(u)) for u in product_links(src, home, ABOUT)): return [], '官网首页和“关于/联系我们”页没有企业全名，可能不是它自己的网站', ''
     if any(re.search('行业概念演示|非客户案例|演示站|示例数据', text(x)) for x in pages.values()): return [], '页面是演示内容', ''
     return best, '', where
 
@@ -204,6 +208,7 @@ def sources():
     return sorted((f for d in (ROOT / 'data', ROOT / 'data/经营产品') for f in d.glob('*') if f.suffix.lower() in ('.csv', '.xlsx') and not f.name.startswith(('~$', 'review'))), key=order)
 
 
+RULES = 2     # 核对规则的版本。改严后加 1，已收录的会按新规则重新核对
 sha = lambda t, n: hashlib.sha1(t.encode()).hexdigest()[:n]
 key = lambda r: sha(r['name'] + '|' + r['url'], 16)
 def lines(p): return [json.loads(l) for l in p.read_text('utf-8').splitlines() if l.strip()] if p.exists() else []
@@ -222,14 +227,23 @@ def merge(files, read=read_table):
 
 def pending(rows, state, known, retry=False, shared=frozenset()):
     """需要联网核对的：新增的、产品有变化的；retry 时再加上以前没通过的。来源就是产品页的排在前面。"""
-    out = [r for k, r in rows.items() if r['name'] not in known and not by_rules(r, shared) and (k not in state or state[k]['h'] != sha(r['products'], 12) or (retry and not state[k]['ok']))]
-    return sorted(out, key=lambda r: not any(map(is_product_page, urls(r['url']))))
+    out = [r for k, r in rows.items() if r['name'] not in known and not by_rules(r, shared) and (k not in state or state[k]['h'] != sha(r['products'], 12) or (state[k]['ok'] and state[k].get('v') != RULES) or (retry and not state[k]['ok']))]
+    return sorted(out, key=lambda r: (not state.get(key(r), {}).get('ok'), not any(map(is_product_page, urls(r['url'])))))
+
+
+def withdraw(rows, state, shared=frozenset()):
+    """已收录、但按现在的规则不能作依据的，撤下。返回撤下的条数。"""
+    n = 0
+    for k, r in rows.items():
+        if state.get(k, {}).get('ok') and (why := by_rules(r, shared)):
+            state[k].update(ok=[], why=why, raw=r['products'][:300]); n += 1
+    return n
 
 
 def build(state, old):
-    """由每条记录的核对结果汇总成每家企业一行。没有核对记录的旧企业原样保留。"""
+    """由每条记录的核对结果汇总成每家企业一行。没有核对记录的旧企业原样保留；按旧规则收录、还没重核的先不输出。"""
     touched, rec = {s['name'] for s in state.values()}, {}
-    for s in sorted((s for s in state.values() if s['ok']), key=lambda s: (s['name'], s['url'])):
+    for s in sorted((s for s in state.values() if s['ok'] and s.get('v') == RULES), key=lambda s: (s['name'], s['url'])):
         x = rec.setdefault(s['name'], {'id': 'w' + sha(s['name'], 12), 'name': s['name'], 'products': [], 'url': s['url'], 'retrieved': s['day'], 'review': 'auto'})
         x['products'] = list(dict.fromkeys(x['products'] + s['ok']))
     for x in old:
@@ -252,6 +266,10 @@ def main():
     for k, n in collections.Counter(filter(None, (by_rules(r, shared) for r in rows.values()))).most_common(): print(f'{n:>8}  {k}')
     print(f'可以联网核对、还没核对的：{len(wait)} 条' + ('' if o.check else f'，本次 {len(todo)} 条'))
     if o.check: return
+    n = withdraw(rows, state, shared)
+    if n: print(f'按现在的规则撤下 {n} 条已收录的记录。')
+    n = sum(1 for r in todo if state.get(key(r), {}).get('ok'))
+    if n: print(f'其中 {n} 条是已收录、需要重新核对的。')
     gone = sum(1 for k, s in state.items() if s['ok'] and k not in rows)
     if gone: print(f'有 {gone} 条已收录的记录不在现有结果表里，仍然保留。')
     ok, begin, day = 0, time.time(), dt.date.today().isoformat()
@@ -272,7 +290,7 @@ def main():
                     try: ps, why, page = j.result()
                     except Exception as e: ps, why, page = [], f'出错：{type(e).__name__}', ''
                     ok += bool(ps)
-                    state[key(r)] = {'h': sha(r['products'], 12), 'name': r['name'], 'url': page or r['url'], 'ok': ps, 'day': day, **({} if ps else {'why': why, 'raw': r['products'][:300]})}
+                    state[key(r)] = {'h': sha(r['products'], 12), 'name': r['name'], 'url': page or r['url'], 'ok': ps, 'day': day, 'v': RULES, **({} if ps else {'why': why, 'raw': r['products'][:300]})}
                     if i % 200 == 0: save()
                     if i % 50 == 0 or i == len(todo): print(f'{i}/{len(todo)}，通过 {ok}，已用 {(time.time() - begin) / 60:.0f} 分钟', flush=True)
             except KeyboardInterrupt:

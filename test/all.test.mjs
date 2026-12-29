@@ -46,7 +46,10 @@ test('SEC 草稿取最新年报', () => {
 test('经营产品：可搜、可显示、不混入主营', async () => {
   const { operating: every, operatingProblems } = await import('../scripts/lib.mjs'), operating = every.filter(o => !o.review);
   const { searchOps } = await import('../site/search.js');
-  const { renderOperating } = await import('../site/render.js');
+  const { renderOperating, renderOpRow } = await import('../site/render.js');
+  const row = renderOpRow({ name: '甲', products: ['泵'], url: 'http://www.a.com/cpzx/?p=1' }, '#c-w1');
+  assert.ok(row.includes('href="http://www.a.com/"') && row.includes('>a.com<') && row.includes('href="http://www.a.com/cpzx/?p=1"'));
+  assert.ok(!renderOpRow({ name: '甲', products: ['泵'], url: 'javascript:1' }, '#').includes('javascript'));
   assert.ok(operating.length); assert.deepEqual(every.flatMap(operatingProblems), []);
   assert.equal(searchOps(operating, '卷帘门')[0].name, '北京恒鑫达盛门窗有限公司');
   const h = renderOperating({ ...operating[0], name: '<b>x' }); assert.ok(h.includes('经营产品') && !h.includes('<b>x') && !h.includes('%'));
