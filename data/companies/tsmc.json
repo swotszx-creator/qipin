@@ -1,0 +1,57 @@
+{
+  "id": "tsmc",
+  "name": "台积电",
+  "nameEn": "TSMC",
+  "legalName": "台湾积体电路制造股份有限公司",
+  "tickers": [
+    "TSM",
+    "2330.TW"
+  ],
+  "aliases": [
+    "Taiwan Semiconductor"
+  ],
+  "country": "台湾",
+  "industry": "半导体",
+  "summary": "为芯片设计公司代工晶圆。财报按芯片用途拆分收入，高性能计算占比最高。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "TWD",
+  "scale": 1000000,
+  "total": 3809054,
+  "products": [
+    {
+      "name": "高性能计算芯片代工",
+      "amount": 2192931,
+      "desc": "AI 加速器、CPU、GPU、网络芯片等"
+    },
+    {
+      "name": "智能手机芯片代工",
+      "amount": 1110816
+    },
+    {
+      "name": "物联网芯片代工",
+      "amount": 191047
+    },
+    {
+      "name": "汽车芯片代工",
+      "amount": 186667
+    },
+    {
+      "name": "其他",
+      "amount": 79596,
+      "derived": true
+    },
+    {
+      "name": "消费电子芯片代工",
+      "amount": 47997
+    }
+  ],
+  "sources": [
+    {
+      "title": "TSMC 2025 Form 20-F",
+      "publisher": "公司投资者关系网站",
+      "url": "https://investor.tsmc.com/sites/ir/sec-filings/2025_20F%20Report.pdf",
+      "page": "Net revenue by platform",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

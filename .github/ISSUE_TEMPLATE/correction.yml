@@ -1,0 +1,11 @@
+name: 数据纠错
+description: 某家企业的产品或数字有误
+body:
+  - type: textarea
+    id: what
+    attributes: { label: 哪里有误，正确的是什么 }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: 官方原文链接和页码 }
+    validations: { required: true }

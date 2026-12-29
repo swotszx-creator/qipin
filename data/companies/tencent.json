@@ -1,0 +1,54 @@
+{
+  "id": "tencent",
+  "name": "腾讯控股",
+  "nameEn": "Tencent",
+  "legalName": "腾讯控股有限公司",
+  "tickers": [
+    "0700.HK",
+    "00700.HK"
+  ],
+  "aliases": [
+    "腾讯",
+    "微信",
+    "WeChat",
+    "QQ"
+  ],
+  "country": "中国",
+  "industry": "互联网",
+  "summary": "收入来自游戏与社交等增值服务、金融科技与云、广告三块。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 100000000,
+  "total": 7518,
+  "products": [
+    {
+      "name": "增值服务",
+      "amount": 3693,
+      "desc": "本土游戏 1,642 亿元、国际游戏 774 亿元、社交网络 1,277 亿元"
+    },
+    {
+      "name": "金融科技及企业服务",
+      "amount": 2294,
+      "desc": "商业支付、理财、消费贷款，以及云服务和商家技术服务"
+    },
+    {
+      "name": "营销服务",
+      "amount": 1450,
+      "desc": "视频号、小程序、微信搜一搜等场景的广告"
+    },
+    {
+      "name": "其他",
+      "amount": 81,
+      "derived": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "腾讯公布二零二五年度及第四季业绩",
+      "publisher": "公司官网",
+      "url": "https://static.www.tencent.com/uploads/2026/03/18/559e5d480a4411165e6c7367d61fefbd.pdf",
+      "page": "第 1–2 页",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

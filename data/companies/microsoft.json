@@ -1,0 +1,78 @@
+{
+  "id": "microsoft",
+  "name": "微软",
+  "nameEn": "Microsoft",
+  "legalName": "Microsoft Corporation",
+  "tickers": [
+    "MSFT"
+  ],
+  "aliases": [
+    "Azure",
+    "LinkedIn",
+    "领英",
+    "Office"
+  ],
+  "country": "美国",
+  "industry": "软件与云",
+  "summary": "云与服务器产品、Microsoft 365 商业版两项合计占收入约七成。",
+  "period": "2026 财年（截至 2026-06-30）",
+  "currency": "USD",
+  "scale": 1000000,
+  "total": 331839,
+  "products": [
+    {
+      "name": "服务器产品与云服务",
+      "amount": 129425,
+      "desc": "Azure、SQL Server、Windows Server、Visual Studio 等"
+    },
+    {
+      "name": "Microsoft 365 商业版",
+      "amount": 101997,
+      "desc": "面向企业的办公软件和云服务"
+    },
+    {
+      "name": "XBOX",
+      "amount": 21790,
+      "desc": "游戏"
+    },
+    {
+      "name": "LinkedIn",
+      "amount": 19817,
+      "desc": "职业社交平台"
+    },
+    {
+      "name": "Windows 与设备",
+      "amount": 17084
+    },
+    {
+      "name": "搜索广告",
+      "amount": 15176
+    },
+    {
+      "name": "Microsoft 365 个人版",
+      "amount": 9175
+    },
+    {
+      "name": "Dynamics",
+      "amount": 9006,
+      "desc": "企业管理软件"
+    },
+    {
+      "name": "企业与合作伙伴服务",
+      "amount": 8260
+    },
+    {
+      "name": "其他",
+      "amount": 109
+    }
+  ],
+  "sources": [
+    {
+      "title": "Microsoft Annual Report 2026",
+      "publisher": "公司官网",
+      "url": "https://www.microsoft.com/investor/reports/ar26/index.html",
+      "page": "Note 18",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

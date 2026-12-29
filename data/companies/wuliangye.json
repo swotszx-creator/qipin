@@ -1,0 +1,45 @@
+{
+  "id": "wuliangye",
+  "name": "五粮液",
+  "nameEn": "Wuliangye",
+  "legalName": "宜宾五粮液股份有限公司",
+  "tickers": [
+    "000858.SZ"
+  ],
+  "aliases": [
+    "五粮春",
+    "尖庄"
+  ],
+  "country": "中国",
+  "industry": "白酒",
+  "summary": "浓香型白酒企业，五粮液产品占收入近七成。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1,
+  "total": 40528509770.23,
+  "products": [
+    {
+      "name": "五粮液产品",
+      "amount": 27936099726.56,
+      "desc": "第八代五粮液、经典五粮液、39 度和 29 度五粮液等"
+    },
+    {
+      "name": "其他酒产品",
+      "amount": 9167892506.03,
+      "desc": "五粮春、五粮醇、五粮特曲、尖庄等"
+    },
+    {
+      "name": "非酒类产品",
+      "amount": 3424517537.64
+    }
+  ],
+  "sources": [
+    {
+      "title": "五粮液 2025 年年度报告",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225273091.PDF",
+      "page": "第 13 页",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

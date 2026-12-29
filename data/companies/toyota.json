@@ -1,0 +1,66 @@
+{
+  "id": "toyota",
+  "name": "丰田汽车",
+  "nameEn": "Toyota Motor",
+  "legalName": "トヨタ自動車株式会社",
+  "tickers": [
+    "TM",
+    "7203.T"
+  ],
+  "aliases": [
+    "丰田",
+    "トヨタ",
+    "Lexus",
+    "雷克萨斯"
+  ],
+  "country": "日本",
+  "industry": "汽车",
+  "summary": "以整车销售为主，汽车金融和售后零部件是另外两项重要收入。",
+  "period": "2026 财年（截至 2026-03-31）",
+  "currency": "JPY",
+  "scale": 1000000,
+  "total": 50684952,
+  "products": [
+    {
+      "name": "整车",
+      "amount": 38847899,
+      "desc": "该财年合并销量 959.5 万辆"
+    },
+    {
+      "name": "金融服务",
+      "amount": 4819003,
+      "desc": "购车融资和租赁"
+    },
+    {
+      "name": "售后零部件",
+      "amount": 3608666
+    },
+    {
+      "name": "生产用零部件",
+      "amount": 1509449
+    },
+    {
+      "name": "汽车业务其他",
+      "amount": 1235909
+    },
+    {
+      "name": "其他业务",
+      "amount": 664026
+    }
+  ],
+  "sources": [
+    {
+      "title": "Toyota Form 20-F, FY2026",
+      "publisher": "美国证券交易委员会 SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526264811/d101983d20f.htm",
+      "page": "Sales Revenues by Business Segment",
+      "retrieved": "2026-12-25"
+    },
+    {
+      "title": "Toyota FY2026 Financial Summary",
+      "publisher": "美国证券交易委员会 SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1094517/000119312526213363/d125424dex991.htm",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

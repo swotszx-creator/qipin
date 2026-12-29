@@ -1,0 +1,51 @@
+{
+  "id": "wanhua",
+  "name": "万华化学",
+  "nameEn": "Wanhua Chemical",
+  "legalName": "万华化学集团股份有限公司",
+  "tickers": [
+    "600309.SS",
+    "600309.SH"
+  ],
+  "aliases": [
+    "万华"
+  ],
+  "country": "中国",
+  "industry": "化工",
+  "summary": "石化和聚氨酯是两大收入来源，合计占近八成。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1,
+  "total": 203234573814.42,
+  "products": [
+    {
+      "name": "石化系列",
+      "amount": 84203810499.1,
+      "desc": "烯烃及其衍生物，含贸易"
+    },
+    {
+      "name": "聚氨酯系列",
+      "amount": 75058224395.81,
+      "desc": "MDI、TDI 和聚醚多元醇"
+    },
+    {
+      "name": "精细化学品及新材料",
+      "amount": 33189129642.7
+    },
+    {
+      "name": "其他（已扣除内部抵销）",
+      "amount": 10783409276.81,
+      "desc": "年报另列内部抵销 162.9 亿元，因此占比按抵销后的总收入计算",
+      "derived": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "万华化学 2025 年年度报告",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-21/1225130793.PDF",
+      "page": "第 18 页，主营业务分产品情况",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

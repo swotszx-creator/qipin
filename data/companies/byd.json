@@ -1,0 +1,45 @@
+{
+  "id": "byd",
+  "name": "比亚迪",
+  "nameEn": "BYD",
+  "legalName": "比亚迪股份有限公司",
+  "tickers": [
+    "002594.SZ",
+    "1211.HK"
+  ],
+  "aliases": [
+    "BYD Company"
+  ],
+  "country": "中国",
+  "industry": "汽车",
+  "summary": "以新能源汽车为主，同时为手机品牌做部件和组装，也做二次充电电池和光伏。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1000,
+  "total": 803964958,
+  "products": [
+    {
+      "name": "汽车、汽车相关产品及其他产品",
+      "amount": 648645636,
+      "desc": "以新能源汽车为主"
+    },
+    {
+      "name": "手机部件、组装及其他产品",
+      "amount": 155236528,
+      "desc": "手机部件制造和整机组装"
+    },
+    {
+      "name": "其他",
+      "amount": 82794
+    }
+  ],
+  "sources": [
+    {
+      "title": "比亚迪 2025 年年度报告全文",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-28/1225045351.PDF",
+      "page": "营业收入构成（分产品）",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

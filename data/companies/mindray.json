@@ -1,0 +1,55 @@
+{
+  "id": "mindray",
+  "name": "迈瑞医疗",
+  "nameEn": "Mindray",
+  "legalName": "深圳迈瑞生物医疗电子股份有限公司",
+  "tickers": [
+    "300760.SZ"
+  ],
+  "aliases": [
+    "迈瑞"
+  ],
+  "country": "中国",
+  "industry": "医疗器械",
+  "summary": "体外诊断、生命信息与支持、医学影像三大产线合计占收入八成以上。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 10000,
+  "total": 3328215.94,
+  "products": [
+    {
+      "name": "体外诊断",
+      "amount": 1224065.69,
+      "desc": "化学发光、生化、血液细胞等分析仪及试剂"
+    },
+    {
+      "name": "生命信息与支持",
+      "amount": 983672.37,
+      "desc": "监护仪、除颤仪、麻醉机、呼吸机、输注泵等"
+    },
+    {
+      "name": "医学影像",
+      "amount": 571670.56,
+      "desc": "超声系统等"
+    },
+    {
+      "name": "新兴业务",
+      "amount": 537796.11,
+      "desc": "微创外科、微创介入和动物医疗"
+    },
+    {
+      "name": "其他业务",
+      "amount": 11011.21,
+      "derived": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "迈瑞医疗 2025 年年度报告",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-31/1225059012.PDF",
+      "page": "第 20、26、29、32、35 页",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

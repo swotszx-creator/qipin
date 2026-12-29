@@ -1,0 +1,55 @@
+{
+  "id": "tesla",
+  "name": "特斯拉",
+  "nameEn": "Tesla",
+  "legalName": "Tesla, Inc.",
+  "tickers": [
+    "TSLA"
+  ],
+  "aliases": [
+    "Model Y",
+    "Megapack"
+  ],
+  "country": "美国",
+  "industry": "汽车",
+  "summary": "卖车占收入约七成，储能与发电、服务业务各占一成多。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "USD",
+  "scale": 1000000,
+  "total": 94827,
+  "products": [
+    {
+      "name": "汽车销售",
+      "amount": 65821,
+      "desc": "新车交付及相关软件功能"
+    },
+    {
+      "name": "发电与储能",
+      "amount": 12771,
+      "desc": "Megapack、Powerwall 和太阳能产品"
+    },
+    {
+      "name": "服务及其他",
+      "amount": 12530,
+      "desc": "二手车、维修、付费超充、保险等"
+    },
+    {
+      "name": "汽车碳积分",
+      "amount": 1993,
+      "desc": "向其他车企出售监管积分"
+    },
+    {
+      "name": "汽车租赁",
+      "amount": 1712
+    }
+  ],
+  "sources": [
+    {
+      "title": "Tesla Form 10-K, FY2025",
+      "publisher": "美国证券交易委员会 SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm",
+      "page": "Results of Operations — Revenues",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

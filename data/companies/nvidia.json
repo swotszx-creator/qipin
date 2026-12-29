@@ -1,0 +1,59 @@
+{
+  "id": "nvidia",
+  "name": "英伟达",
+  "nameEn": "NVIDIA",
+  "legalName": "NVIDIA Corporation",
+  "tickers": [
+    "NVDA"
+  ],
+  "aliases": [
+    "辉达",
+    "GeForce"
+  ],
+  "country": "美国",
+  "industry": "半导体",
+  "summary": "数据中心的 AI 计算与网络产品占收入约九成。",
+  "period": "2026 财年（截至 2026-01-25）",
+  "currency": "USD",
+  "scale": 1000000,
+  "total": 215938,
+  "products": [
+    {
+      "name": "数据中心",
+      "amount": 193737,
+      "desc": "计算 1,623.61 亿美元、网络 313.76 亿美元"
+    },
+    {
+      "name": "游戏",
+      "amount": 16042
+    },
+    {
+      "name": "专业可视化",
+      "amount": 3191
+    },
+    {
+      "name": "汽车",
+      "amount": 2349,
+      "desc": "自动驾驶平台等"
+    },
+    {
+      "name": "OEM 及其他",
+      "amount": 619
+    }
+  ],
+  "sources": [
+    {
+      "title": "NVIDIA Form 10-K, FY2026",
+      "publisher": "公司投资者关系网站",
+      "url": "https://s201.q4cdn.com/141608511/files/doc_financials/2026/q4/10K-NVDA.pdf",
+      "page": "Revenue by end market",
+      "retrieved": "2026-12-25"
+    },
+    {
+      "title": "NVIDIA Form 10-K, FY2026",
+      "publisher": "美国证券交易委员会 SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

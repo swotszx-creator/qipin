@@ -1,0 +1,4 @@
+{
+  "regulator": ["sec.gov", "cninfo.com.cn", "szse.cn", "sse.com.cn", "bse.cn", "hkexnews.hk", "edinet-fsa.go.jp", "jpx.co.jp", "twse.com.tw", "dart.fss.or.kr", "companieshouse.gov.uk"],
+  "company": ["moutaichina.com", "tencent.com", "mi.com", "tsmc.com", "microsoft.com", "s201.q4cdn.com", "midea.com.cn"]
+}

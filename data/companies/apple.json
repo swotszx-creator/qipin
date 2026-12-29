@@ -1,0 +1,56 @@
+{
+  "id": "apple",
+  "name": "苹果",
+  "nameEn": "Apple",
+  "legalName": "Apple Inc.",
+  "tickers": [
+    "AAPL"
+  ],
+  "aliases": [
+    "苹果公司",
+    "iPhone"
+  ],
+  "country": "美国",
+  "industry": "消费电子",
+  "summary": "iPhone 占收入一半，服务业务已超过四分之一。",
+  "period": "2025 财年（截至 2025-09-27）",
+  "currency": "USD",
+  "scale": 1000000,
+  "total": 416161,
+  "products": [
+    {
+      "name": "iPhone",
+      "amount": 209586,
+      "desc": "智能手机"
+    },
+    {
+      "name": "服务",
+      "amount": 109158,
+      "desc": "广告、云服务、支付服务等"
+    },
+    {
+      "name": "可穿戴、家居及配件",
+      "amount": 35686,
+      "desc": "智能手表、无线耳机、空间计算设备和配件"
+    },
+    {
+      "name": "Mac",
+      "amount": 33708,
+      "desc": "笔记本和台式电脑"
+    },
+    {
+      "name": "iPad",
+      "amount": 28023,
+      "desc": "平板电脑"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Apple Form 10-K, FY2025",
+      "publisher": "美国证券交易委员会 SEC",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm",
+      "page": "Products and Services Performance",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

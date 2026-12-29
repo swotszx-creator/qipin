@@ -1,0 +1,48 @@
+{
+  "id": "longi",
+  "name": "隆基绿能",
+  "nameEn": "LONGi",
+  "legalName": "隆基绿能科技股份有限公司",
+  "tickers": [
+    "601012.SS",
+    "601012.SH"
+  ],
+  "aliases": [
+    "隆基"
+  ],
+  "country": "中国",
+  "industry": "光伏",
+  "summary": "光伏组件和电池占收入约八成五。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1,
+  "total": 70347049950.42,
+  "products": [
+    {
+      "name": "组件及电池",
+      "amount": 59920375950.77
+    },
+    {
+      "name": "硅片及硅棒",
+      "amount": 6539863524.01
+    },
+    {
+      "name": "电站业务",
+      "amount": 2144455591.87,
+      "desc": "分布式和地面光伏电站"
+    },
+    {
+      "name": "其他",
+      "amount": 1742354883.77
+    }
+  ],
+  "sources": [
+    {
+      "title": "隆基绿能 2025 年年度报告",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225251647.PDF",
+      "page": "第 25 页，主营业务分产品情况",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

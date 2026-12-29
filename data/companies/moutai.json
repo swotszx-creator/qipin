@@ -1,0 +1,52 @@
+{
+  "id": "moutai",
+  "name": "贵州茅台",
+  "nameEn": "Kweichow Moutai",
+  "legalName": "贵州茅台酒股份有限公司",
+  "tickers": [
+    "600519.SS",
+    "600519.SH"
+  ],
+  "aliases": [
+    "茅台",
+    "Maotai"
+  ],
+  "country": "中国",
+  "industry": "白酒",
+  "summary": "生产和销售茅台酒及系列酒，茅台酒占收入近九成。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1,
+  "total": 168838102514.79,
+  "products": [
+    {
+      "name": "茅台酒",
+      "amount": 146499906480.49,
+      "desc": "大曲酱香型白酒，公司的主导产品"
+    },
+    {
+      "name": "其他系列酒",
+      "amount": 22274678707.16,
+      "desc": "茅台 1935、汉酱、茅台王子酒等酱香系列酒"
+    },
+    {
+      "name": "其他业务",
+      "amount": 63517327.14
+    }
+  ],
+  "sources": [
+    {
+      "title": "贵州茅台 2025 年年度报告",
+      "publisher": "上海证券交易所",
+      "url": "http://big5.sse.com.cn/site/cht/www.sse.com.cn/disclosure/listedinfo/announcement/c/new/2026-04-17/600519_20260417_9QS4.pdf",
+      "page": "主营业务分产品情况",
+      "retrieved": "2026-12-25"
+    },
+    {
+      "title": "贵州茅台 2025 年年度报告",
+      "publisher": "公司官网",
+      "url": "https://www.moutaichina.com/mtgf/articleFileDir/2026-04/17/1b9fae59825c41bf9a776892a00565f7.pdf",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

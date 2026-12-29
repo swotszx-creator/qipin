@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业主营产品查询</title>
+<meta name="claude:search" content="输入企业名、股票代码或产品名，查看企业的主营产品、各产品收入占比和年报出处。中文企业产品数据库网站，天蓝色页头、搜索框和横向收入构成条，类似企业信息查询工具。">
+<meta name="description" content="查一家企业靠什么产品赚钱。每个数字都附官方披露原文。开源、免费。">
+<link rel="stylesheet" href="style.css">
+<!--HEAD-->
+</head>
+<body>
+<div class="band sky">
+  <nav><a href="#home" id="brand">企品源</a><a href="#method">数据怎么来</a><a href="#business">企业合作</a><a id="repo" hidden target="_blank" rel="noopener">源码</a></nav>
+  <h1>查一家企业靠什么产品赚钱</h1>
+  <p class="lead">主营产品附收入原文，经营产品附官网出处。</p>
+  <form id="f" role="search"><input id="q" type="search" autocomplete="off" aria-label="企业名、股票代码或产品" placeholder="企业名、股票代码或产品"><button>查询</button><div class="sug" id="sug" hidden></div></form>
+  <p class="eg"><a href="#c-byd">比亚迪</a><a href="#c-tencent">腾讯</a><a href="#c-nvidia">英伟达</a><a href="#c-toyota">丰田</a><a href="#home" data-q="电池">谁在做电池</a></p>
+</div>
+<main id="main"><div class="band"><p>正在载入企业数据…</p></div></main>
+<footer class="band sky"><p>代码采用 MIT 许可证，数据采用 CC BY 4.0，均可免费使用。数据整理自公开披露文件，不构成投资建议。</p></footer>
+<!--NOSCRIPT-->
+<script type="module" src="app.js"></script>
+</body>
+</html>

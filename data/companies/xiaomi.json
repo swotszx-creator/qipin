@@ -1,0 +1,56 @@
+{
+  "id": "xiaomi",
+  "name": "小米集团",
+  "nameEn": "Xiaomi",
+  "legalName": "小米集团",
+  "tickers": [
+    "1810.HK",
+    "01810.HK"
+  ],
+  "aliases": [
+    "小米",
+    "小米汽车"
+  ],
+  "country": "中国",
+  "industry": "消费电子",
+  "summary": "手机仍是第一大收入，家电等 IoT 产品和电动汽车紧随其后。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 100000000,
+  "total": 4573,
+  "products": [
+    {
+      "name": "智能手机",
+      "amount": 1864,
+      "desc": "小米品牌智能手机"
+    },
+    {
+      "name": "IoT 与生活消费产品",
+      "amount": 1232,
+      "desc": "空调等智能大家电、可穿戴设备等"
+    },
+    {
+      "name": "智能电动汽车及 AI 等创新业务",
+      "amount": 1061,
+      "desc": "以智能电动汽车为主"
+    },
+    {
+      "name": "互联网服务",
+      "amount": 374
+    },
+    {
+      "name": "其他",
+      "amount": 42,
+      "derived": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "小米集团 2025 年第四季度和全年业绩",
+      "publisher": "公司投资者关系网站",
+      "url": "https://ir.mi.com/system/files-encrypted/nasdaq_kms/assets/2026/03/24/6-22-11/Xiaomi%20Corp_25Q4_ER_CHN%20vF.pdf",
+      "page": "2025 年分业务收入构成",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "gree",
+  "name": "格力电器",
+  "nameEn": "Gree Electric",
+  "legalName": "珠海格力电器股份有限公司",
+  "tickers": [
+    "000651.SZ"
+  ],
+  "aliases": [
+    "格力"
+  ],
+  "country": "中国",
+  "industry": "家电",
+  "summary": "以空调为主的消费电器占收入近八成。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1,
+  "total": 170447058533.57,
+  "products": [
+    {
+      "name": "消费电器",
+      "amount": 133055208627.13,
+      "desc": "空调和生活电器"
+    },
+    {
+      "name": "工业制品及绿色能源",
+      "amount": 17380701260.95
+    },
+    {
+      "name": "其他业务",
+      "amount": 16665086190.11
+    },
+    {
+      "name": "其他主营",
+      "amount": 2665271980.81
+    },
+    {
+      "name": "智能装备",
+      "amount": 680790474.57
+    }
+  ],
+  "sources": [
+    {
+      "title": "格力电器 2025 年年度报告",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-29/1225250396.PDF",
+      "page": "第 23 页，营业收入构成（分产品）",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

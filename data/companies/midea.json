@@ -1,0 +1,59 @@
+{
+  "id": "midea",
+  "name": "美的集团",
+  "nameEn": "Midea Group",
+  "legalName": "美的集团股份有限公司",
+  "tickers": [
+    "000333.SZ",
+    "0300.HK"
+  ],
+  "aliases": [
+    "美的",
+    "库卡",
+    "KUKA"
+  ],
+  "country": "中国",
+  "industry": "家电",
+  "summary": "家电等智能家居业务占收入约三分之二，楼宇、机器人和工业部件等企业业务占近三成。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1000,
+  "total": 456451731,
+  "products": [
+    {
+      "name": "智能家居业务",
+      "amount": 299927239,
+      "desc": "智慧家电、智慧家居及周边"
+    },
+    {
+      "name": "楼宇科技",
+      "amount": 35790825
+    },
+    {
+      "name": "其他",
+      "amount": 33771534
+    },
+    {
+      "name": "机器人与自动化",
+      "amount": 31010933
+    },
+    {
+      "name": "其他创新业务",
+      "amount": 28718768
+    },
+    {
+      "name": "工业技术",
+      "amount": 27232432,
+      "desc": "压缩机、电机、芯片、阀泵、新能源汽车部件和机器人部件"
+    }
+  ],
+  "sources": [
+    {
+      "title": "美的集团 2025 年年度报告",
+      "publisher": "公司官网",
+      "url": "https://www.midea.com.cn/content/dam/mideacn-aem/%E6%8A%95%E8%B5%84%E8%80%85%E5%85%B3%E7%B3%BB/2025%E5%B9%B4%E5%BA%A6%E6%8A%A5%E5%91%8A.pdf.coredownload.inline.pdf",
+      "page": "第 48 页，营业收入构成（分产品）",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

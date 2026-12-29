@@ -1,0 +1,57 @@
+{
+  "id": "yili",
+  "name": "伊利股份",
+  "nameEn": "Yili",
+  "legalName": "内蒙古伊利实业集团股份有限公司",
+  "tickers": [
+    "600887.SS",
+    "600887.SH"
+  ],
+  "aliases": [
+    "伊利",
+    "金典",
+    "安慕希",
+    "优酸乳"
+  ],
+  "country": "中国",
+  "industry": "乳制品",
+  "summary": "液体乳占收入约六成，奶粉及奶制品占近三成。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1,
+  "total": 115931105774.99,
+  "products": [
+    {
+      "name": "液体乳",
+      "amount": 70422480013.97,
+      "desc": "金典、安慕希、优酸乳等"
+    },
+    {
+      "name": "奶粉及奶制品",
+      "amount": 32768634710.63,
+      "desc": "婴幼儿和成人奶粉等"
+    },
+    {
+      "name": "冷饮产品",
+      "amount": 9822498669.85
+    },
+    {
+      "name": "其他主营产品",
+      "amount": 1531679442.94
+    },
+    {
+      "name": "其他业务及利息收入",
+      "amount": 1385812937.6,
+      "derived": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "伊利股份 2025 年年度报告",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-04-30/1225259562.PDF",
+      "page": "第 19 页、第 82 页",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}

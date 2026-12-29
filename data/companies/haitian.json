@@ -1,0 +1,55 @@
+{
+  "id": "haitian",
+  "name": "海天味业",
+  "nameEn": "Haitian Flavouring",
+  "legalName": "佛山市海天调味食品股份有限公司",
+  "tickers": [
+    "603288.SS",
+    "603288.SH",
+    "3288.HK",
+    "03288.HK"
+  ],
+  "aliases": [
+    "海天"
+  ],
+  "country": "中国",
+  "industry": "调味品",
+  "summary": "酱油占收入一半以上，蚝油和调味酱是另外两大品类。",
+  "period": "2025 年度（截至 2025-12-31）",
+  "currency": "CNY",
+  "scale": 1,
+  "total": 28873380466.76,
+  "products": [
+    {
+      "name": "酱油",
+      "amount": 14933723263.8
+    },
+    {
+      "name": "蚝油",
+      "amount": 4868203700.76,
+      "desc": "海天上等蚝油、金标蚝油等"
+    },
+    {
+      "name": "其他调味品",
+      "amount": 4680376982.27
+    },
+    {
+      "name": "调味酱",
+      "amount": 2917010525.19
+    },
+    {
+      "name": "其他业务",
+      "amount": 1474065994.74,
+      "derived": true
+    }
+  ],
+  "sources": [
+    {
+      "title": "海天味业 2025 年年度报告",
+      "publisher": "巨潮资讯网",
+      "url": "https://static.cninfo.com.cn/finalpage/2026-03-27/1225038237.PDF",
+      "page": "第 29–30 页，主营业务分产品情况",
+      "retrieved": "2026-12-25"
+    }
+  ]
+}
